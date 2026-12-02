@@ -1,66 +1,36 @@
 # TechPath Frontend
 
-Aplicação frontend do TechPath, construída com [Next.js](https://nextjs.org).
+Interface web do TechPath (Next.js 16, App Router, React 19, Tailwind 4). É a **View** do MVC: toda regra de negócio e toda permissão ficam na API (`../backend`).
 
-## Tecnologias
+## Como funciona
 
-- Next.js 16
-- React 19
-- TypeScript
-- Tailwind CSS
-- ESLint
+- Login/cadastro chamam `/api/auth/*`, que grava o JWT num cookie **httpOnly** (`tp_token`).
+- `/api/[...path]` é um proxy (BFF) que repassa a chamada à API com `Authorization: Bearer <token>`.
+- `proxy.ts` faz a proteção otimista das rotas (redireciona quem não está logado e separa ADMIN/EDITOR do aluno). A decisão final é sempre da API (401/403).
+- Aluno: `/inicio`, `/avaliacao` (30 afirmações), `/resultado/[id]`, `/historico`, `/trilhas`, `/perfil`.
+- ADMIN/EDITOR: `/admin` com CRUD de usuários, áreas, trilhas, perguntas, alternativas, pesos (N:N), avaliações, respostas e resultados (o EDITOR não vê usuários/avaliações).
 
-## Pré-requisitos
-
-- Node.js 22+
-- npm
-
-## Como rodar localmente
-
-1. Instalar as dependências:
+## Rodando
 
 ```bash
+cp .env.example .env.local   # API_URL=http://localhost:3000
 npm install
+npm run dev                  # http://localhost:3001 se a API estiver na 3000: use PORT=3001 npm run dev
 ```
 
-2. Rodar em modo desenvolvimento:
-
-```bash
-npm run dev
-```
-
-3. Acessar [http://localhost:3000](http://localhost:3000).
-
-## Scripts disponíveis
+Suba antes a API (`../backend`, veja o README dela). Contas de teste vêm do `.env` da API (`ADMIN_*`, `EDITOR_*`); alunos se cadastram em `/cadastro`.
 
 | Comando | Descrição |
 | --- | --- |
-| `npm run dev` | Inicia o servidor de desenvolvimento |
-| `npm run build` | Gera o build de produção |
-| `npm run start` | Inicia o servidor a partir do build de produção |
-| `npm run lint` | Executa o ESLint |
+| `npm run dev` | Desenvolvimento |
+| `npm run build` | Build de produção (standalone) |
+| `node .next/standalone/server.js` | Inicia o build |
+| `npm run lint` | ESLint |
 
-## Rodando com Docker
+## Projeto completo com Docker
 
-O [Dockerfile](Dockerfile) possui múltiplos estágios: `dev`, `build` e `production`.
+Na raiz: `cp backend/.env.example backend/.env && docker-compose up --build` → front em http://localhost:3001, API/Swagger em http://localhost:3000/docs.
 
-```bash
-# build da imagem de desenvolvimento
-docker build --target dev -t techpath-frontend:dev .
-docker run -p 3000:3000 techpath-frontend:dev
+## Observações
 
-# build da imagem de produção
-docker build --target production -t techpath-frontend:prod .
-docker run -p 3000:3000 techpath-frontend:prod
-```
-
-## Rodando o projeto completo (frontend + backend + Postgres + Nginx)
-
-Na raiz do repositório (`TechPath/`) existe um `docker-compose.yml` que orquestra todos os serviços do projeto.
-
-```bash
-cd ..
-docker-compose up --build
-```
-
-Após subir os containers, a aplicação fica disponível via Nginx em [http://localhost](http://localhost) (porta configurável pela variável `NGINX_PORT` no `.env` da raiz).
+- "Recuperar senha" é só a tela: a API não tem fluxo de redefinição.
