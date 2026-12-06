@@ -1,0 +1,91 @@
+name: Configure production BFF connectivity
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Recreate only frontend with the persistent BFF override'
+        required: true
+        default: false
+        type: boolean
+
+jobs:
+  configure:
+    name: Configure frontend API_URL
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+
+    steps:
+      - name: Validate and optionally apply frontend-only override
+        uses: appleboy/ssh-action@v1
+        env:
+          APPLY: ${{ inputs.apply }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          envs: APPLY,DEPLOY_PATH
+          script: |
+            set -eu
+            cd "$DEPLOY_PATH"
+
+            base_compose=''
+            for candidate in docker-compose.yml compose.yml compose.yaml; do
+              if test -f "$candidate"; then
+                base_compose="$candidate"
+                break
+              fi
+            done
+            test -n "$base_compose"
+
+            echo "compose_file=${base_compose}"
+            docker compose -f "$base_compose" config --services | grep -qx frontend
+            docker compose -f "$base_compose" config --services | grep -qx backend
+
+            temporary_override=$(mktemp)
+            trap 'rm -f "$temporary_override"' EXIT
+            cat > "$temporary_override" <<'EOF'
+            services:
+              frontend:
+                environment:
+                  API_URL: http://backend:3000
+            EOF
+
+            # Validate the merged Compose model without printing environment values.
+            docker compose -f "$base_compose" -f "$temporary_override" config -q
+
+            override_file='docker-compose.frontend-bff.override.yml'
+            if test -f "$override_file" && ! cmp -s "$temporary_override" "$override_file"; then
+              echo 'override_file=exists_with_unexpected_content'
+              exit 1
+            fi
+
+            if test "$APPLY" != true; then
+              echo 'apply=false; preflight completed without production changes'
+              exit 0
+            fi
+
+            if test ! -f "$override_file"; then
+              install -m 600 "$temporary_override" "$override_file"
+              echo 'override_file=created'
+            else
+              echo 'override_file=already_correct'
+            fi
+
+            # Recreate only the frontend; backend, database and dependencies stay untouched.
+            docker compose -f "$base_compose" -f "$override_file" up -d --no-deps --force-recreate frontend
+
+            if docker compose -f "$base_compose" -f "$override_file" exec -T frontend sh -c '
+              test -n "${API_URL:-}" &&
+              command -v wget >/dev/null 2>&1 &&
+              wget -q --spider --timeout=5 "${API_URL%/}/openapi.json"
+            '; then
+              echo 'frontend_to_backend=ok'
+            else
+              echo 'frontend_to_backend=failed'
+              exit 1
+            fi
