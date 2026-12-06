@@ -30,7 +30,7 @@ export async function getSession() {
 
 /**
  * Chamada à API Nest a partir de um Server Component, enviando o token do
- * cookie. 401 => volta ao login (limpando o cookie pela rota /api/auth/logout).
+ * cookie. 401 => volta ao login (limpando o cookie pela rota /bff/auth/logout).
  */
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const session = await getSession();
@@ -46,7 +46,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     },
   });
 
-  if (res.status === 401) redirect('/api/auth/logout?next=/login');
+  if (res.status === 401) redirect('/bff/auth/logout?next=/login');
   if (!res.ok) {
     const corpo = await res.json().catch(() => null);
     throw new ApiError(res.status, mensagemDeErro(corpo, `Erro ${res.status}`));

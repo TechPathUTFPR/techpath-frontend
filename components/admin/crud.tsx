@@ -68,7 +68,7 @@ function valoresVazios(campos: Campo[]): Valores {
 /**
  * Tela CRUD genérica (listar, criar, editar e excluir) usada em todas as
  * tabelas do painel. Cada chamada vai para a API REST pelo proxy do Next
- * (/api/...), que envia o token; a API decide as permissões.
+ * (/bff/...), que envia o token; a API decide as permissões.
  */
 export function Crud<Row>({ config }: { config: CrudConfig<Row> }) {
   const {

@@ -16,7 +16,7 @@ export function SairButton({
 
   async function sair() {
     setSaindo(true);
-    await fetch('/api/auth/logout', { method: 'POST' }).catch(() => null);
+    await fetch('/bff/auth/logout', { method: 'POST' }).catch(() => null);
     router.replace('/login');
     router.refresh();
   }

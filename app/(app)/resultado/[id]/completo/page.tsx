@@ -72,7 +72,7 @@ export default async function ResultadoCompletoPage({ params }: { params: Promis
           Ver minha trilha de estudos
         </ButtonLink>
         <a
-          href={`/api/avaliacoes/${id}/relatorio`}
+          href={`/bff/avaliacoes/${id}/relatorio`}
           className="inline-flex flex-1 items-center justify-center rounded-md border border-line bg-white px-5 py-2.5 text-sm font-semibold hover:bg-brand-50"
         >
           Baixar relatório (PDF)
