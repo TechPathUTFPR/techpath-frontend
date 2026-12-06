@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Alerta, Button, Campo } from '@/components/ui';
+import { Alerta, Button, Campo, SenhaCampo } from '@/components/ui';
 
 export function LoginForm({ next }: { next?: string }) {
   const router = useRouter();
@@ -39,7 +39,7 @@ export function LoginForm({ next }: { next?: string }) {
   return (
     <form onSubmit={enviar} className="flex flex-col gap-4" noValidate>
       <Campo id="email" name="email" type="email" rotulo="Email" placeholder="email@dominio.com" autoComplete="email" required />
-      <Campo id="senha" name="senha" type="password" rotulo="Senha" placeholder="••••••" autoComplete="current-password" required />
+      <SenhaCampo id="senha" name="senha" rotulo="Senha" placeholder="••••••" autoComplete="current-password" required />
       {erro && <Alerta>{erro}</Alerta>}
       <Button type="submit" disabled={enviando}>
         {enviando ? 'Entrando…' : 'Continuar'}

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Alerta, Button, Campo } from '@/components/ui';
+import { Alerta, Button, Campo, SenhaCampo } from '@/components/ui';
 
 export function CadastroForm() {
   const router = useRouter();
@@ -41,8 +41,8 @@ export function CadastroForm() {
     <form onSubmit={enviar} className="flex flex-col gap-4" noValidate>
       <Campo id="nome" name="nome" rotulo="Nome" placeholder="Seu nome" autoComplete="name" required />
       <Campo id="email" name="email" type="email" rotulo="Email" placeholder="email@dominio.com" autoComplete="email" required />
-      <Campo id="senha" name="senha" type="password" rotulo="Senha" placeholder="Mínimo de 6 caracteres" autoComplete="new-password" required />
-      <Campo id="confirmar" name="confirmar" type="password" rotulo="Confirmar Senha" placeholder="Repita a senha" autoComplete="new-password" required />
+      <SenhaCampo id="senha" name="senha" rotulo="Senha" placeholder="Mínimo de 6 caracteres" autoComplete="new-password" required />
+      <SenhaCampo id="confirmar" name="confirmar" rotulo="Confirmar Senha" placeholder="Repita a senha" autoComplete="new-password" required />
       {erro && <Alerta>{erro}</Alerta>}
       <Button type="submit" disabled={enviando}>
         {enviando ? 'Criando…' : 'Criar conta'}

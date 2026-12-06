@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Alerta, Button, Campo } from '@/components/ui';
+import { Alerta, Button, Campo, SenhaCampo } from '@/components/ui';
 import { clientApi } from '@/lib/client-api';
 import type { Usuario } from '@/lib/types';
 
@@ -56,8 +56,8 @@ export function EditarForm({ usuario }: { usuario: Usuario }) {
       <form onSubmit={salvar} className="flex flex-col gap-4" noValidate>
         <Campo id="nome" name="nome" rotulo="Nome Usuário" defaultValue={usuario.nome} required />
         <Campo id="email" name="email" type="email" rotulo="Email" defaultValue={usuario.email} required />
-        <Campo id="senha" name="senha" type="password" rotulo="Senha" placeholder="Deixe em branco para manter a atual" autoComplete="new-password" />
-        <Campo id="confirmar" name="confirmar" type="password" rotulo="Confirmar Senha" autoComplete="new-password" />
+        <SenhaCampo id="senha" name="senha" rotulo="Senha" placeholder="Deixe em branco para manter a atual" autoComplete="new-password" />
+        <SenhaCampo id="confirmar" name="confirmar" rotulo="Confirmar Senha" autoComplete="new-password" />
         {erro && <Alerta>{erro}</Alerta>}
         {ok && <Alerta tipo="ok">{ok}</Alerta>}
         <div className="flex justify-center">

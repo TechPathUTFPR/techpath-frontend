@@ -1,6 +1,9 @@
+'use client';
+
 import Link from 'next/link';
 import Image from 'next/image';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { useState } from 'react';
 
 export function Logo({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
   const alturas = { sm: 28, md: 44, lg: 84 };
@@ -134,6 +137,41 @@ export function Campo({
         {...props}
         className="rounded-md border border-line bg-white px-3 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-brand-600"
       />
+    </div>
+  );
+}
+
+/** Campo de senha com controle local para conferir o valor digitado. */
+export function SenhaCampo({
+  rotulo,
+  id,
+  ...props
+}: Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> & {
+  rotulo: string;
+  id: string;
+}) {
+  const [visivel, setVisivel] = useState(false);
+  return (
+    <div className="flex flex-col gap-1">
+      <label htmlFor={id} className="text-xs font-bold text-brand-600">
+        {rotulo}
+      </label>
+      <div className="relative">
+        <input
+          id={id}
+          type={visivel ? 'text' : 'password'}
+          {...props}
+          className="w-full rounded-md border border-line bg-white px-3 py-2.5 pr-20 text-sm text-ink placeholder:text-muted/70 focus:border-brand-600"
+        />
+        <button
+          type="button"
+          className="absolute inset-y-0 right-2 text-xs font-semibold text-brand-600 hover:text-brand-800"
+          onClick={() => setVisivel((atual) => !atual)}
+          aria-label={visivel ? 'Ocultar senha' : 'Mostrar senha'}
+        >
+          {visivel ? 'Ocultar' : 'Mostrar'}
+        </button>
+      </div>
     </div>
   );
 }

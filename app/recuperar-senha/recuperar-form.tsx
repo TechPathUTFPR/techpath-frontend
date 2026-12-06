@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Alerta, Button, Campo } from '@/components/ui';
+import { Alerta, Button, Campo, SenhaCampo } from '@/components/ui';
 
 /**
  * Tela "Redefinir senha" do Figma.
@@ -32,8 +32,8 @@ export function RecuperarForm() {
   return (
     <form onSubmit={enviar} className="flex flex-col gap-4" noValidate>
       <Campo id="email" name="email" type="email" rotulo="Email" placeholder="email@dominio.com" autoComplete="email" required />
-      <Campo id="nova" name="nova" type="password" rotulo="Nova senha" placeholder="Mínimo de 6 caracteres" autoComplete="new-password" required />
-      <Campo id="confirmar" name="confirmar" type="password" rotulo="Confirmar senha" placeholder="Repita a nova senha" autoComplete="new-password" required />
+      <SenhaCampo id="nova" name="nova" rotulo="Nova senha" placeholder="Mínimo de 6 caracteres" autoComplete="new-password" required />
+      <SenhaCampo id="confirmar" name="confirmar" rotulo="Confirmar senha" placeholder="Repita a nova senha" autoComplete="new-password" required />
       {erro && <Alerta>{erro}</Alerta>}
       {aviso && <Alerta tipo="info">{aviso}</Alerta>}
       <Button type="submit">Redefinir senha</Button>
