@@ -4,7 +4,7 @@ import { COOKIE_NAME } from '@/lib/session';
 import { API_URL } from '@/lib/server-api';
 
 /**
- * Proxy (Backend for Frontend): o navegador chama /api/<rota da API Nest> no
+ * Proxy (Backend for Frontend): o navegador chama /bff/<rota da API Nest> no
  * próprio site; aqui o token do cookie httpOnly vira o header Authorization.
  * Quem decide permissões é o middleware da API Nest, não este arquivo.
  */

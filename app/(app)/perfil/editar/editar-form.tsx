@@ -43,7 +43,7 @@ export function EditarForm({ usuario }: { usuario: Usuario }) {
     if (!window.confirm('Excluir sua conta e todas as suas avaliações? Isso não pode ser desfeito.')) return;
     try {
       await clientApi(`/usuarios/${usuario.id}`, { method: 'DELETE' });
-      await fetch('/api/auth/logout', { method: 'POST' });
+      await fetch('/bff/auth/logout', { method: 'POST' });
       router.replace('/login');
       router.refresh();
     } catch (e) {

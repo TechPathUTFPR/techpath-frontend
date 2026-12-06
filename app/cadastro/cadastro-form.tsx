@@ -20,7 +20,7 @@ export function CadastroForm() {
 
     setEnviando(true);
     try {
-      const res = await fetch('/api/auth/register', {
+      const res = await fetch('/bff/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ nome: dados.get('nome'), email: dados.get('email'), senha }),

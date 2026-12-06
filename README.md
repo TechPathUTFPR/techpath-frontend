@@ -4,8 +4,8 @@ Interface web do TechPath (Next.js 16, App Router, React 19, Tailwind 4). É a *
 
 ## Como funciona
 
-- Login/cadastro chamam `/api/auth/*`, que grava o JWT num cookie **httpOnly** (`tp_token`).
-- `/api/[...path]` é um proxy (BFF) que repassa a chamada à API com `Authorization: Bearer <token>`.
+- Login/cadastro chamam `/bff/auth/*`, que grava o JWT num cookie **httpOnly** (`tp_token`).
+- `/bff/[...path]` é um proxy (BFF) que repassa a chamada à API com `Authorization: Bearer <token>`.
 - `proxy.ts` faz a proteção otimista das rotas (redireciona quem não está logado e separa ADMIN/EDITOR do aluno). A decisão final é sempre da API (401/403).
 - Aluno: `/inicio`, `/avaliacao` (30 afirmações), `/resultado/[id]`, `/historico`, `/trilhas`, `/perfil`.
 - ADMIN/EDITOR: `/admin` com CRUD de usuários, áreas, trilhas, perguntas, alternativas, pesos (N:N), avaliações, respostas e resultados (o EDITOR não vê usuários/avaliações).

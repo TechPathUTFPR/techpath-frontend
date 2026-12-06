@@ -16,7 +16,7 @@ export function LoginForm({ next }: { next?: string }) {
     const dados = new FormData(e.currentTarget);
     setEnviando(true);
     try {
-      const res = await fetch('/api/auth/login', {
+      const res = await fetch('/bff/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: dados.get('email'), senha: dados.get('senha') }),
