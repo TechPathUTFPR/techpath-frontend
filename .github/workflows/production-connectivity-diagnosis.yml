@@ -1,0 +1,86 @@
+name: Diagnose production connectivity
+
+on:
+  workflow_dispatch:
+
+jobs:
+  diagnose:
+    name: Read-only Docker diagnosis
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+
+    steps:
+      - name: Inspect production Docker connectivity
+        uses: appleboy/ssh-action@v1
+        env:
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          envs: DEPLOY_PATH
+          script: |
+            set -eu
+            cd "$DEPLOY_PATH"
+
+            echo '== Compose services =='
+            docker compose config --services
+
+            echo '== Compose containers =='
+            docker compose ps
+
+            # Never print .env files or effective environment values. Report
+            # only whether API_URL is supplied to the running frontend.
+            if docker compose config --no-interpolate 2>/dev/null | grep -q 'API_URL'; then
+              echo 'compose_model_api_url_key=present'
+            else
+              echo 'compose_model_api_url_key=absent'
+            fi
+
+            if docker compose exec -T frontend sh -c 'test -n "${API_URL:-}"'; then
+              echo 'frontend_api_url=defined'
+            else
+              echo 'frontend_api_url=absent'
+            fi
+
+            # This probes the URL used by the BFF without logging that URL.
+            if docker compose exec -T frontend sh -c '
+              test -n "${API_URL:-}" &&
+              command -v wget >/dev/null 2>&1 &&
+              wget -q --spider --timeout=5 "${API_URL%/}/openapi.json"
+            '; then
+              echo 'frontend_to_configured_api=ok'
+            else
+              echo 'frontend_to_configured_api=failed'
+            fi
+
+            # Service names and exposed ports are not secrets. Probe likely
+            # HTTP API services from the frontend Docker network.
+            for service in $(docker compose config --services); do
+              case "$service" in
+                frontend|postgres|db|nginx|proxy) continue ;;
+              esac
+
+              if docker compose exec -T frontend getent hosts "$service" >/dev/null 2>&1; then
+                echo "frontend_dns_${service}=ok"
+              else
+                echo "frontend_dns_${service}=failed"
+                continue
+              fi
+
+              if docker compose exec -T frontend sh -c "wget -q --spider --timeout=5 http://${service}:3000/openapi.json"; then
+                echo "frontend_http_${service}_3000=ok"
+              else
+                echo "frontend_http_${service}_3000=failed"
+              fi
+
+              container_id=$(docker compose ps -q "$service" || true)
+              if test -n "$container_id"; then
+                docker inspect -f "service=${service} exposed_ports={{json .Config.ExposedPorts}}" "$container_id"
+              fi
+            done
+
+            echo 'diagnosis_completed=read_only'
