@@ -103,8 +103,22 @@ jobs:
           script: |
             set -e
             cd "$DEPLOY_PATH"
+            compose() {
+              base_compose=''
+              for candidate in docker-compose.yml compose.yml compose.yaml; do
+                if test -f "$candidate"; then
+                  base_compose="$candidate"
+                  break
+                fi
+              done
+              if test -n "$base_compose" && test -f docker-compose.frontend-bff.override.yml; then
+                docker compose -f "$base_compose" -f docker-compose.frontend-bff.override.yml "$@"
+              else
+                docker compose "$@"
+              fi
+            }
             echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
-            docker compose pull "$SERVICE"
-            docker compose up -d "$SERVICE"
+            compose pull "$SERVICE"
+            compose up -d "$SERVICE"
             docker logout ghcr.io
             docker image prune -f
