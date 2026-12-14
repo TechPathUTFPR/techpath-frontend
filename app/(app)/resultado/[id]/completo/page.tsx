@@ -10,7 +10,7 @@ export const metadata = { title: 'Resultado completo — TechPath' };
 export default async function ResultadoCompletoPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const resultado = await apiOrNull<Resultado>(`/avaliacoes/${id}/resultados`);
-  if (!resultado || !resultado.concluidaEm || !resultado.areaResultado) notFound();
+  if (!resultado || !resultado.concluidaEm || !resultado.areaResultado || !Array.isArray(resultado.ranking) || resultado.ranking.length === 0) notFound();
 
   const [principal, ...outras] = resultado.ranking;
   const avisos: string[] = [];

@@ -36,7 +36,7 @@ async function repassar(
   }
 
   const headers = new Headers();
-  for (const nome of ['content-type', 'content-disposition']) {
+  for (const nome of ['content-type', 'content-disposition', 'content-length', 'cache-control', 'accept-ranges']) {
     const valor = res.headers.get(nome);
     if (valor) headers.set(nome, valor);
   }

@@ -1,27 +1,28 @@
 import Link from 'next/link';
 import { Abas, ButtonLink, Capa, ProgressBar, Vazio } from '@/components/ui';
-import { api } from '@/lib/server-api';
+import { api, listaDeResposta } from '@/lib/server-api';
 import type { TrilhaResumo } from '@/lib/types';
 
 export const metadata = { title: 'Minhas trilhas — TechPath' };
 
 type Filtro = 'todos' | 'favoritos' | 'recentes';
 const OPCOES = [
-  { valor: 'todos' as const, rotulo: 'Todos' },
-  { valor: 'favoritos' as const, rotulo: 'Favoritos' },
-  { valor: 'recentes' as const, rotulo: 'Recentes' },
+  { valor: 'todos' as const, rotulo: 'Todos', href: '/trilhas' },
+  { valor: 'favoritos' as const, rotulo: 'Favoritos', href: '/trilhas?filtro=favoritos' },
+  { valor: 'recentes' as const, rotulo: 'Recentes', href: '/trilhas?filtro=recentes' },
 ];
 
 export default async function TrilhasPage({ searchParams }: { searchParams: Promise<{ filtro?: string }> }) {
   const { filtro: f } = await searchParams;
   const filtro: Filtro = f === 'favoritos' || f === 'recentes' ? f : 'todos';
-  const { data } = await api<{ data: TrilhaResumo[] }>(`/minhas-trilhas?filtro=${filtro}`);
+  const resposta = await api<unknown>(`/minhas-trilhas?filtro=${filtro}`);
+  const data = listaDeResposta<TrilhaResumo>(resposta);
 
   return (
     <div className="mx-auto max-w-3xl">
       <h1 className="mb-3 inline-block rounded bg-brand-100 px-2 py-1 text-sm font-bold">Minhas Trilhas</h1>
       <div className="mb-4">
-        <Abas opcoes={OPCOES} ativa={filtro} hrefDe={(v) => (v === 'todos' ? '/trilhas' : `/trilhas?filtro=${v}`)} />
+        <Abas opcoes={OPCOES} ativa={filtro} />
       </div>
 
       {data.length === 0 ? (

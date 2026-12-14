@@ -64,3 +64,11 @@ export async function apiOrNull<T>(path: string): Promise<T | null> {
     throw e;
   }
 }
+
+export function listaDeResposta<T>(corpo: unknown): T[] {
+  if (Array.isArray(corpo)) return corpo as T[];
+  if (corpo && typeof corpo === 'object' && Array.isArray((corpo as { data?: unknown }).data)) {
+    return (corpo as { data: T[] }).data;
+  }
+  throw new ApiError(502, 'Resposta inválida da API: lista de dados não encontrada.');
+}

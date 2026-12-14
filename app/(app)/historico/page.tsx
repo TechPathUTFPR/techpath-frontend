@@ -1,30 +1,32 @@
 import Link from 'next/link';
 import { Abas, ButtonLink, Capa, Vazio } from '@/components/ui';
-import { api } from '@/lib/server-api';
+import { api, listaDeResposta } from '@/lib/server-api';
 import { dataLonga, pct } from '@/lib/format';
-import type { AvaliacaoItem, Pagina, TrilhaResumo } from '@/lib/types';
+import type { AvaliacaoItem, TrilhaResumo } from '@/lib/types';
 
 export const metadata = { title: 'Histórico de resultados — TechPath' };
 
 type Filtro = 'todos' | 'favoritos' | 'recentes';
 const OPCOES = [
-  { valor: 'todos' as const, rotulo: 'Todos' },
-  { valor: 'favoritos' as const, rotulo: 'Favoritos' },
-  { valor: 'recentes' as const, rotulo: 'Recentes' },
+  { valor: 'todos' as const, rotulo: 'Todos', href: '/historico' },
+  { valor: 'favoritos' as const, rotulo: 'Favoritos', href: '/historico?filtro=favoritos' },
+  { valor: 'recentes' as const, rotulo: 'Recentes', href: '/historico?filtro=recentes' },
 ];
 
 export default async function HistoricoPage({ searchParams }: { searchParams: Promise<{ filtro?: string }> }) {
   const { filtro: f } = await searchParams;
   const filtro: Filtro = f === 'favoritos' || f === 'recentes' ? f : 'todos';
 
-  const [avaliacoes, trilhas] = await Promise.all([
-    api<Pagina<AvaliacaoItem>>('/avaliacoes?limit=100'),
-    api<{ data: TrilhaResumo[] }>('/minhas-trilhas'),
+  const [avaliacoesResposta, trilhasResposta] = await Promise.all([
+    api<unknown>('/avaliacoes?limit=100'),
+    api<unknown>('/minhas-trilhas'),
   ]);
+  const avaliacoes = listaDeResposta<AvaliacaoItem>(avaliacoesResposta);
+  const trilhas = listaDeResposta<TrilhaResumo>(trilhasResposta);
 
-  const favoritas = new Set(trilhas.data.filter((t) => t.favorita).map((t) => t.areaId));
+  const favoritas = new Set(trilhas.filter((t) => t.favorita).map((t) => t.areaId));
   const trintaDias = limite30Dias();
-  let itens = avaliacoes.data.filter((a) => a.concluidaEm && a.areaResultado);
+  let itens = avaliacoes.filter((a) => a.concluidaEm && a.areaResultado);
   // "Favoritos" = resultados cuja área principal tem a trilha favoritada.
   if (filtro === 'favoritos') itens = itens.filter((a) => favoritas.has(a.areaResultado!.id));
   if (filtro === 'recentes') itens = itens.filter((a) => new Date(a.concluidaEm!).getTime() >= trintaDias);
@@ -33,7 +35,7 @@ export default async function HistoricoPage({ searchParams }: { searchParams: Pr
     <div className="mx-auto max-w-3xl">
       <h1 className="mb-3 inline-block rounded bg-brand-100 px-2 py-1 text-sm font-bold">Histórico de Resultados</h1>
       <div className="mb-4">
-        <Abas opcoes={OPCOES} ativa={filtro} hrefDe={(v) => (v === 'todos' ? '/historico' : `/historico?filtro=${v}`)} />
+        <Abas opcoes={OPCOES} ativa={filtro} />
       </div>
 
       {itens.length === 0 ? (
