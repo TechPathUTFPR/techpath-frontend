@@ -1,17 +1,18 @@
 import Link from 'next/link';
 import { Capa, Card, ButtonLink } from '@/components/ui';
-import { api } from '@/lib/server-api';
+import { api, listaDeResposta } from '@/lib/server-api';
 import { dataLonga, pct, primeiroNome } from '@/lib/format';
-import type { AvaliacaoItem, Pagina, Usuario } from '@/lib/types';
+import type { AvaliacaoItem, Usuario } from '@/lib/types';
 
 export const metadata = { title: 'Página inicial — TechPath' };
 
 export default async function InicioPage() {
-  const [usuario, avaliacoes] = await Promise.all([
+  const [usuario, avaliacoesResposta] = await Promise.all([
     api<Usuario>('/auth/me'),
-    api<Pagina<AvaliacaoItem>>('/avaliacoes?limit=50'),
+    api<unknown>('/avaliacoes?limit=50'),
   ]);
-  const ultima = avaliacoes.data.find((a) => a.concluidaEm && a.areaResultado) ?? null;
+  const avaliacoes = listaDeResposta<AvaliacaoItem>(avaliacoesResposta);
+  const ultima = avaliacoes.find((a) => a.concluidaEm && a.areaResultado) ?? null;
 
   return (
     <div className="mx-auto max-w-3xl">

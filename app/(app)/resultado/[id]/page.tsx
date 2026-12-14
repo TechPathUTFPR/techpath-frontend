@@ -10,7 +10,7 @@ export const metadata = { title: 'Parabéns! — TechPath' };
 export default async function ResultadoPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const [usuario, resultado] = await Promise.all([api<Usuario>('/auth/me'), apiOrNull<Resultado>(`/avaliacoes/${id}/resultados`)]);
-  if (!resultado || !resultado.concluidaEm || !resultado.areaResultado) notFound();
+  if (!resultado || !resultado.concluidaEm || !resultado.areaResultado || !Array.isArray(resultado.ranking) || resultado.ranking.length === 0) notFound();
 
   const principal = resultado.ranking[0];
   return (

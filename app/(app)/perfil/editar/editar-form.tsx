@@ -17,14 +17,18 @@ export function EditarForm({ usuario }: { usuario: Usuario }) {
     setErro('');
     setOk('');
     const dados = new FormData(e.currentTarget);
+    const senhaAtual = String(dados.get('senhaAtual') ?? '');
     const senha = String(dados.get('senha') ?? '');
     const corpo: Record<string, string> = {
       nome: String(dados.get('nome') ?? ''),
       email: String(dados.get('email') ?? ''),
     };
     if (senha) {
+      if (!senhaAtual) return setErro('Informe a senha atual para alterar a senha.');
+      if (senha === senhaAtual) return setErro('A nova senha deve ser diferente da senha atual.');
       if (senha.length < 6) return setErro('A senha deve ter ao menos 6 caracteres.');
       if (senha !== dados.get('confirmar')) return setErro('As senhas não conferem.');
+      corpo.senhaAtual = senhaAtual;
       corpo.senha = senha;
     }
     setSalvando(true);
@@ -56,8 +60,9 @@ export function EditarForm({ usuario }: { usuario: Usuario }) {
       <form onSubmit={salvar} className="flex flex-col gap-4" noValidate>
         <Campo id="nome" name="nome" rotulo="Nome Usuário" defaultValue={usuario.nome} required />
         <Campo id="email" name="email" type="email" rotulo="Email" defaultValue={usuario.email} required />
-        <SenhaCampo id="senha" name="senha" rotulo="Senha" placeholder="Deixe em branco para manter a atual" autoComplete="new-password" />
-        <SenhaCampo id="confirmar" name="confirmar" rotulo="Confirmar Senha" autoComplete="new-password" />
+        <SenhaCampo id="senhaAtual" name="senhaAtual" rotulo="Senha Atual" placeholder="Digite sua senha atual ao alterar a senha" autoComplete="current-password" />
+        <SenhaCampo id="senha" name="senha" rotulo="Nova Senha" placeholder="Deixe em branco para manter a atual" autoComplete="new-password" />
+        <SenhaCampo id="confirmar" name="confirmar" rotulo="Confirmar Nova Senha" autoComplete="new-password" />
         {erro && <Alerta>{erro}</Alerta>}
         {ok && <Alerta tipo="ok">{ok}</Alerta>}
         <div className="flex justify-center">

@@ -179,18 +179,16 @@ export function SenhaCampo({
 export function Abas<T extends string>({
   opcoes,
   ativa,
-  hrefDe,
 }: {
-  opcoes: { valor: T; rotulo: string }[];
+  opcoes: { valor: T; rotulo: string; href: string }[];
   ativa: T;
-  hrefDe: (valor: T) => string;
 }) {
   return (
     <div className="flex gap-2" role="tablist">
       {opcoes.map((o) => (
         <Link
           key={o.valor}
-          href={hrefDe(o.valor)}
+          href={o.href}
           role="tab"
           aria-selected={o.valor === ativa}
           className={`rounded-md border px-3 py-1 text-xs font-semibold ${
