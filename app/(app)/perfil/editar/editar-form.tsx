@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Alerta, Button, Campo, SenhaCampo } from '@/components/ui';
 import { clientApi } from '@/lib/client-api';
 import type { Usuario } from '@/lib/types';
+import { emailValido, MENSAGEM_EMAIL_INVALIDO } from '@/lib/validacao';
 
 export function EditarForm({ usuario }: { usuario: Usuario }) {
   const router = useRouter();
@@ -19,10 +20,11 @@ export function EditarForm({ usuario }: { usuario: Usuario }) {
     const dados = new FormData(e.currentTarget);
     const senhaAtual = String(dados.get('senhaAtual') ?? '');
     const senha = String(dados.get('senha') ?? '');
-    const corpo: Record<string, string> = {
-      nome: String(dados.get('nome') ?? ''),
-      email: String(dados.get('email') ?? ''),
-    };
+    const nome = String(dados.get('nome') ?? '').trim();
+    const email = String(dados.get('email') ?? '').trim();
+    if (!nome) return setErro('Informe o nome.');
+    if (!emailValido(email)) return setErro(MENSAGEM_EMAIL_INVALIDO);
+    const corpo: Record<string, string> = { nome, email };
     if (senha) {
       if (!senhaAtual) return setErro('Informe a senha atual para alterar a senha.');
       if (senha === senhaAtual) return setErro('A nova senha deve ser diferente da senha atual.');

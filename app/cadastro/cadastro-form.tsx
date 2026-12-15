@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Alerta, Button, Campo, SenhaCampo } from '@/components/ui';
+import { emailValido, MENSAGEM_EMAIL_INVALIDO } from '@/lib/validacao';
 
 export function CadastroForm() {
   const router = useRouter();
@@ -14,7 +15,9 @@ export function CadastroForm() {
     e.preventDefault();
     setErro('');
     const dados = new FormData(e.currentTarget);
+    const email = String(dados.get('email') ?? '').trim();
     const senha = String(dados.get('senha') ?? '');
+    if (!emailValido(email)) return setErro(MENSAGEM_EMAIL_INVALIDO);
     if (senha.length < 6) return setErro('A senha deve ter ao menos 6 caracteres.');
     if (senha !== dados.get('confirmar')) return setErro('As senhas não conferem.');
 
@@ -23,7 +26,7 @@ export function CadastroForm() {
       const res = await fetch('/bff/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nome: dados.get('nome'), email: dados.get('email'), senha }),
+        body: JSON.stringify({ nome: dados.get('nome'), email, senha }),
       });
       const corpo = await res.json().catch(() => ({}));
       if (!res.ok) {
